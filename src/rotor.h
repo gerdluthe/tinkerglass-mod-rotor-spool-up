@@ -25,6 +25,35 @@ static inline int rotor_notes(note *n) {
     return c;
 }
 
+/* The switch-off melodies. Short: DJI's own one lasts 0.45 s, and the power goes soon after it. */
+#define OFF_MAX (2 * 16)
+static inline int off_notes(int soft, note *n) {
+    int c = 0;
+    if (soft) { n[c++] = (note){ 2349, 7, 45 }; n[c++] = (note){ 0, 0, 40 }; n[c++] = (note){ 1760, 7, 70 }; return c; }
+    for (int i = 0; i < 16; i++) {                  /* the rotor runs out: blade beats, lower and slower */
+        double t = i / 15.0;
+        int rest = (int)lround(90 * pow(t, 1.8));
+        n[c++] = (note){ (int)lround(3100 * pow(1500 / 3100., t)), (int)lround(11 - 4 * t), 20 };
+        if (rest >= 8 && i < 15) n[c++] = (note){ 0, 0, rest };
+    }
+    return c;
+}
+
+/* DJI's own two melodies (B_BOOT and B_SHUT_DOWN in /system/etc/audio/buzzer.json): 2637, 3136, 3951 Hz, 150 ms each,
+ * and the same backwards. No other pattern of DJI's has a note of 150 ms, so the notes themselves give them away. */
+enum { DJI_OTHER, DJI_BOOT, DJI_SHUTDOWN };
+typedef struct { int kind, next; long long until; } dji_seq;
+/* What a note of DJI's player belongs to; *first: its melody starts here. */
+static inline int dji_note(dji_seq *s, int hz, int ms, long long now, int *first) {
+    static const int boot[3] = { 2637, 3136, 3951 };
+    *first = 0;
+    if (ms != 150) { s->kind = DJI_OTHER; return DJI_OTHER; }
+    if (s->kind && s->next < 3 && now < s->until && hz == boot[s->kind == DJI_BOOT ? s->next : 2 - s->next]) { s->next++; return s->kind; }
+    s->kind = hz == boot[0] ? DJI_BOOT : hz == boot[2] ? DJI_SHUTDOWN : DJI_OTHER;
+    s->next = 1; *first = s->kind != DJI_OTHER;
+    return s->kind;
+}
+
 /* The duty that sounds `volume` % as loud: a piezo follows sin(pi * duty), loudest at 50 %.
  * From tinkerglass's Sounds mod (snd_duty). */
 static inline int rotor_duty(int duty, int volume) {

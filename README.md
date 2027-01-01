@@ -1,46 +1,53 @@
-# Rotor Spool-Up (tinkerglass-Mod für die DJI Goggles 3)
+# Rotor Spool-Up (tinkerglass mod for the DJI Goggles 3)
 
-Spielt beim Start der Brille einen Rotor-Hochlauf: Rotorschläge, die immer schneller und höher werden, dann zwei Töne für
-„Drehzahl erreicht“. Dauer etwa 3 Sekunden. [Hörprobe](docs/rotor-hochlauf.wav) (am PC nachgebildet, auf der Brille klingt
-es etwas anders).
+Gives the goggles the sound of a helicopter rotor:
 
-> **Alpha.** Auf dem PC getestet, **auf der Brille noch nicht**.
+- **Switching on:** the rotor spools up. Blade beats get faster and higher, then two notes say "head speed reached".
+  About 3 seconds. [Listen](docs/rotor-hochlauf.wav)
+- **Switching off:** the rotor runs out, instead of DJI's three loud notes. Under a second.
+  [Listen](docs/rotor-auslauf.wav)
 
-DJIs eigener Ton beim Einschalten bleibt: tinkerglass startet erst danach.
+The samples were made on a PC; the goggles' buzzer sounds a little different.
 
-## Installieren
+Tested on real DJI Goggles 3 with firmware 01.00.1600.
 
-Voraussetzung: DJI Goggles 3 mit Firmware 01.00.1600 und tinkerglass.
+## Install
 
-1. Unter **Releases** `tinkerglass-mod.zip` herunterladen. Nicht entpacken.
-2. https://tinkerglass.org/app/ in Chrome oder Edge öffnen und die Brille per USB-C verbinden.
-3. *More → Developer mode* und *Show and install untrusted mods* einschalten.
-4. Unter *Mods → Add or remove mods* die ZIP-Datei wählen und installieren.
-5. In der Übersicht **Start automatically at power-on** einschalten. Sonst kommt die Melodie erst, wenn du die Mods von
-   Hand startest.
+You need DJI Goggles 3 with firmware 01.00.1600 and tinkerglass.
 
-## Einstellungen
+1. Download `tinkerglass-mod.zip` from **Releases**. Do not unpack it.
+2. Open https://tinkerglass.org/app/ in Chrome or Edge and connect the goggles by USB-C.
+3. Turn on *More → Developer mode* and *Show and install untrusted mods*.
+4. Pick the ZIP under *Mods → Add or remove mods* and install it.
+5. Turn on **Start automatically at power-on** in the overview. Without it, the melody only plays when you start the mods
+   by hand.
 
-Auf der Brille unter *More → tinkerglass → Mods → Rotor Spool-Up*:
+## Settings
 
-- **Start-up melody:** an oder aus. Beim Einschalten spielt sie einmal zur Probe.
-- **Volume:** 10 bis 200 %. Jede Änderung spielt einmal zur Probe.
+On the goggles, under *More → tinkerglass → Mods → Rotor Spool-Up*. Changes apply at once.
 
-Ist der Mod „Sounds“ installiert und dort *Apply to all sounds* an, gilt dessen Lautstärke zusätzlich. Steht er auf
-*Off*, bleibt auch diese Melodie stumm.
+| Setting | What it does |
+|---|---|
+| **Start-up melody** | The spool-up, on or off. Turning it on plays it once. |
+| **Switch-off sound** | *Rotor runs out*, *Two soft notes*, *Silent* or *DJI original*. A new choice plays once. |
+| **Mute DJI's repeated beep** | Silences DJI's power-on notes if they sound again when the mods start. |
+| **Volume** | 10 to 200 %. A new volume plays once. |
 
-Nutzung auf eigene Gefahr. Änderungen an der Brille können Garantie und DJI-Konto betreffen.
+If the Sounds mod is installed with *Apply to all sounds* on, its volume counts too. Set to *Off*, it also silences this mod.
 
-## In English
+## DJI's own power-on beep stays
 
-Plays a helicopter rotor spooling up when the DJI Goggles 3 start: blade beats that get faster and higher, then two notes
-for “head speed reached”, about 3 seconds. DJI's own power-on beep stays. Needs firmware 01.00.1600 and tinkerglass.
-Download `tinkerglass-mod.zip` from **Releases**, turn on *Developer mode* and *Show and install untrusted mods* in the
-tinkerglass app, pick the ZIP under *Mods → Add or remove mods*, then turn on **Start automatically at power-on**. Switch and
-volume are in the mod's settings on the goggles; a change plays once as a preview. Alpha: not yet tested on real goggles.
-Use at your own risk.
+It sounds before tinkerglass runs, so a mod can't replace it. The spool-up follows once the mods have started.
 
-## Bauen und veröffentlichen
+**Do not edit `/system/etc/audio/buzzer.json`**, where DJI's notes are stored. The system partition is verified at boot: after
+a change the goggles no longer start, and there is no known way to recover them.
 
-- Jeder Push auf `main` testet und baut eine ZIP (*Actions* → Lauf → *Artifacts*).
-- Ein Tag `v<Version aus mod.json>` veröffentlicht sie unter *Releases*: `git tag v0.1.1 && git push origin v0.1.1`
+## Build and release
+
+- Every push to `main` runs the tests and builds a ZIP (*Actions* → run → *Artifacts*).
+- A tag `v<version in mod.json>` publishes it under *Releases*: `git tag v0.2.0 && git push origin v0.2.0`
+
+## License
+
+AGPL-3.0-or-later, see [LICENSE](LICENSE) and [NOTICE](NOTICE). Use at your own risk: changing the goggles can affect your
+warranty and DJI account.
