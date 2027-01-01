@@ -1,11 +1,9 @@
 # Rotor Spool-Up (tinkerglass mod for the DJI Goggles 3)
 
-Gives the goggles the sound of a helicopter rotor:
+A pleasant sound when tinkerglass starts and when you switch the goggles off.
 
-- **Switching on:** the rotor spools up. Blade beats get faster and higher, then two notes say "head speed reached".
-  About 3 seconds. [Listen](docs/rotor-hochlauf.wav)
-- **Switching off:** the rotor runs out, instead of DJI's three loud notes. Under a second.
-  [Listen](docs/rotor-auslauf.wav)
+- **Start:** plays once tinkerglass has started, about 3 seconds. [Listen](docs/rotor-hochlauf.wav)
+- **Switching off:** replaces DJI's three loud notes, under a second. [Listen](docs/rotor-auslauf.wav)
 
 The samples were made on a PC; the goggles' buzzer sounds a little different.
 
@@ -28,8 +26,8 @@ On the goggles, under *More → tinkerglass → Mods → Rotor Spool-Up*. Change
 
 | Setting | What it does |
 |---|---|
-| **Start-up melody** | The spool-up, on or off. Turning it on plays it once. |
-| **Switch-off sound** | *Rotor runs out*, *Two soft notes*, *Silent* or *DJI original*. A new choice plays once. |
+| **Start-up melody** | The start sound, on or off. Turning it on plays it once. |
+| **Switch-off sound** | *Rotor runs out* (the default), *Two soft notes*, *Silent* or *DJI original*. A new choice plays once. |
 | **Mute DJI's repeated beep** | Silences DJI's power-on notes if they sound again when the mods start. |
 | **Volume** | 10 to 200 %. A new volume plays once. |
 
@@ -37,7 +35,7 @@ If the Sounds mod is installed with *Apply to all sounds* on, its volume counts 
 
 ## DJI's own power-on beep stays
 
-It sounds before tinkerglass runs, so a mod can't replace it. The spool-up follows once the mods have started.
+It sounds before tinkerglass runs, so a mod can't replace it. The mod's start sound follows once tinkerglass has started.
 
 **Do not edit `/system/etc/audio/buzzer.json`**, where DJI's notes are stored. The system partition is verified at boot: after
 a change the goggles no longer start, and there is no known way to recover them.
@@ -45,7 +43,7 @@ a change the goggles no longer start, and there is no known way to recover them.
 ## Build and release
 
 - Every push to `main` runs the tests and builds a ZIP (*Actions* → run → *Artifacts*).
-- A tag `v<version in mod.json>` publishes it under *Releases*: `git tag v0.2.0 && git push origin v0.2.0`
+- A tag `v<version in mod.json>` publishes it under *Releases*: `git tag v0.2.1 && git push origin v0.2.1`
 
 ## License
 
