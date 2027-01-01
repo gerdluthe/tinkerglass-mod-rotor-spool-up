@@ -4,7 +4,7 @@
   "sdk": "^1.0.0",
   "id": "rotor_start",
   "name": "Rotor Spool-Up",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "summary": "Plays a helicopter rotor spooling up when the goggles start.",
   "description": "A start-up melody for the buzzer: blade beats that get faster and higher, then two notes for head speed reached. It plays once when the mods start, so turn on start at power-on to hear it after every switch-on. DJI's own power-on beep stays. A new volume plays at once as a preview.",
   "authors": [{ "name": "Gerd Eichstaedt" }],

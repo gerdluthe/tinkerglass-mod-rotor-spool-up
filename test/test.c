@@ -34,7 +34,10 @@ int main(int argc, char **argv) {
     tg_mod_changed(TG_CHANGED_CONFIG); sleep(1); assert(heard == 2 * tones);                                        /* nothing new */
     strcpy(vol_, "60"); tg_mod_changed(TG_CHANGED_CONFIG); usleep(600000); strcpy(on_, "0"); tg_mod_changed(TG_CHANGED_CONFIG);
     usleep(400000); int at = heard; assert(at < 3 * tones); sleep(1); assert(heard == at);                          /* off stops it */
-    assert(!first_time());                                              /* a UI reload stays silent */
+    char now[128]; this_start(now, sizeof now); assert(strlen(now) > 30);
+    assert(!first_time(now));                                           /* a UI reload stays silent */
+    assert(first_time("another-power-on 812") && !first_time("another-power-on 812"));      /* the file survives; the next power-on plays */
+    assert(first_time("another-power-on 2044"));                        /* mods stopped and started again */
     assert(buzzer_play(1, "TurnOn.wav", false, 0) == 0);
     char cmd[64]; snprintf(cmd, sizeof cmd, "rm -r %s", run); assert(!system(cmd)); puts("test passed"); return 0;
 }

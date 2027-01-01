@@ -3,7 +3,7 @@
  *
  * Runs inside dji_glasses. The notes go through DJI's own BuzzerManager::playBack, as in tinkerglass's Sounds mod: nothing
  * is opened or written that the stock UI does not use anyway, and DJI's mute and its lock still count.
- * Once per start of the mods: a UI reload stays silent (marker in run/, which every start clears).
+ * Once per start of the mods: a UI reload stays silent.
  * buzzer_play is passed on unchanged; during the first half minute the names of DJI's own sounds go to the log, to
  * find out whether DJI's power-on tone comes from here at all.
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -54,14 +54,24 @@ static void request(void) {
     pthread_mutex_lock(&g_mu); atomic_fetch_add(&g_want, 1); pthread_cond_signal(&g_cv); pthread_mutex_unlock(&g_mu);
 }
 
-/* 1 for the first UI since the mods started */
-static int first_time(void) {
-    char p[256]; int n = H->path(TG_PATH_KIND_RUN, NULL, p, (int)sizeof p - 8);
+/* This start of the mods: the kernel's id of this power-on and the supervisor that started the UI. A UI reload keeps both. */
+static void this_start(char *o, size_t n) {
+    char b[64] = ""; int fd = open("/proc/sys/kernel/random/boot_id", O_RDONLY | O_CLOEXEC);
+    if (fd >= 0) { ssize_t r = read(fd, b, sizeof b - 1); b[r > 0 ? r : 0] = 0; b[strcspn(b, "\n")] = 0; close(fd); }
+    snprintf(o, n, "%s %d", b, (int)getppid());
+    if (!b[0]) TG_LOG(H, TG_WARN, "no boot id; the melody may stay out after a power-on");
+}
+/* 1 for the first UI of this start. The run folder survives a power-off, so the file names the start it belongs to. */
+static int first_time(const char *start) {
+    char p[256], old[128] = ""; int n = H->path(TG_PATH_KIND_RUN, NULL, p, (int)sizeof p - 8);
     if (n <= 0 || n > (int)sizeof p - 8) return 1;
     mkdir(p, 0755); strcat(p, "/played");
-    int fd = open(p, O_CREAT | O_EXCL | O_WRONLY | O_CLOEXEC, 0644);
-    if (fd < 0) return errno != EEXIST;
-    close(fd); return 1;
+    int fd = open(p, O_RDWR | O_CREAT | O_CLOEXEC, 0644);
+    if (fd < 0) { TG_LOG(H, TG_WARN, "cannot write %s: %s", p, strerror(errno)); return 1; }
+    ssize_t r = read(fd, old, sizeof old - 1); old[r > 0 ? r : 0] = 0;
+    int first = strcmp(old, start) != 0;
+    if (first && (ftruncate(fd, 0) < 0 || pwrite(fd, start, strlen(start), 0) < 0)) TG_LOG(H, TG_WARN, "cannot write %s: %s", p, strerror(errno));
+    close(fd); return first;
 }
 
 static void *worker(void *arg) {
@@ -76,7 +86,10 @@ static void *worker(void *arg) {
     if (!d || d->frames() <= 3) { TG_LOG(H, TG_WARN, "the UI did not start; no melody"); return NULL; }
     usleep(700000);
     int done = atomic_load(&g_want);
-    if (atomic_load(&g_on) && first_time()) request();
+    char start[128]; this_start(start, sizeof start);
+    int first = first_time(start);
+    TG_LOG(H, TG_INFO, "UI is there after %lld ms: %s", now_ms() - g_start, !atomic_load(&g_on) ? "melody is off" : first ? "playing" : "already played since this start");
+    if (atomic_load(&g_on) && first) request();
     static note n[ROTOR_MAX]; const int count = rotor_notes(n);
     for (;;) {
         pthread_mutex_lock(&g_mu);

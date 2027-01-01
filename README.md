@@ -43,4 +43,4 @@ Use at your own risk.
 ## Bauen und veröffentlichen
 
 - Jeder Push auf `main` testet und baut eine ZIP (*Actions* → Lauf → *Artifacts*).
-- Ein Tag `v<Version aus mod.json>` veröffentlicht sie unter *Releases*: `git tag v0.1.0 && git push origin v0.1.0`
+- Ein Tag `v<Version aus mod.json>` veröffentlicht sie unter *Releases*: `git tag v0.1.1 && git push origin v0.1.1`
