@@ -1,0 +1,7 @@
+Rotor Spool-Up is licensed under AGPL-3.0-or-later (LICENSE).
+
+- The way to DJI's buzzer (BuzzerManager::playBack) and the volume curve rotor_duty in src/rotor.h follow tinkerglass's
+  Sounds mod by Zuim (https://github.com/tinkerglass-org/tinkerglass-mod-sounds, AGPL-3.0-or-later).
+- The melody was made for this mod.
+
+Not affiliated with, authorized, or endorsed by DJI.
